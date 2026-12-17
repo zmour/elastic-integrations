@@ -1,0 +1,67 @@
+name: test-package
+
+# Runs the elastic-package checks on one package against a real Elastic stack,
+# and uploads the package back with formatted CEL and regenerated test outputs.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package name (folder under packages/)
+        required: true
+      stack_version:
+        description: Elastic stack version
+        default: 9.4.0
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PKG: ${{ inputs.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install elastic-package and celfmt
+        run: |
+          go install github.com/elastic/elastic-package@latest
+          go install github.com/elastic/mito/cmd/celfmt@latest
+      - name: Format CEL programs
+        run: |
+          for f in $(find "packages/$PKG" -name 'cel.yml.hbs'); do celfmt -agent -i "$f" -o "$f"; done
+      - name: Check (lint + build)
+        working-directory: packages/${{ inputs.package }}
+        run: elastic-package check -v
+      - name: Start stack
+        run: elastic-package stack up -d -v --version "${{ inputs.stack_version }}"
+      - name: Pipeline tests (generate, then verify)
+        working-directory: packages/${{ inputs.package }}
+        run: |
+          elastic-package test pipeline --generate -v
+          elastic-package test pipeline -v
+      - name: System tests (generate sample events)
+        working-directory: packages/${{ inputs.package }}
+        run: elastic-package test system --generate -v
+      - name: Static and asset tests
+        working-directory: packages/${{ inputs.package }}
+        run: |
+          elastic-package build
+          elastic-package test static -v
+      - name: Upload package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.package }}
+          path: packages/${{ inputs.package }}
+      - name: Dump stack logs
+        if: failure()
+        run: elastic-package stack dump --output build/stack-dump || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: stack-dump
+          path: build/stack-dump
