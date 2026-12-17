@@ -1,0 +1,46 @@
+name: build-and-release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install elastic-package
+        run: go install github.com/elastic/elastic-package@latest
+      - name: Build every package
+        run: |
+          mkdir -p dist
+          failed=""
+          for dir in packages/*/; do
+            name=$(basename "$dir")
+            version=$(grep -m1 '^version:' "$dir/manifest.yml" | awk '{print $2}')
+            if (cd "$dir" && elastic-package build); then
+              cp "build/packages/$name-$version.zip" "dist/$name.zip"
+            else
+              failed="$failed $name"
+            fi
+          done
+          (cd dist && zip -q ../all-integrations.zip *.zip) && mv all-integrations.zip dist/
+          echo "Built: $(ls dist | wc -l) files. Failed:${failed:- none}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/
+      - name: Publish release "latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest dist/* --title "Latest build" \
+            --notes "Paquets construits depuis ${GITHUB_SHA::7}. Un .zip par intégration + all-integrations.zip."

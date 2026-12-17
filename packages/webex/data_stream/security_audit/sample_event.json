@@ -1,0 +1,112 @@
+{
+    "@timestamp": "2026-12-01T09:58:00.000Z",
+    "agent": {
+        "ephemeral_id": "b230be13-cc80-4a0a-8923-9180405971c9",
+        "id": "d9026602-3207-4abd-a91c-4beeec723602",
+        "name": "elastic-agent-85172",
+        "type": "filebeat",
+        "version": "9.4.0"
+    },
+    "data_stream": {
+        "dataset": "webex.security_audit",
+        "namespace": "79071",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "8.17.0"
+    },
+    "elastic_agent": {
+        "id": "d9026602-3207-4abd-a91c-4beeec723602",
+        "snapshot": false,
+        "version": "9.4.0"
+    },
+    "event": {
+        "action": "logged-in",
+        "agent_id_status": "verified",
+        "category": [
+            "authentication"
+        ],
+        "dataset": "webex.security_audit",
+        "id": "c2VjLTIwMjYtMTItMDEtMTA6MDA6MDA",
+        "ingested": "2026-12-16T16:20:41Z",
+        "kind": "event",
+        "module": "webex",
+        "outcome": "success",
+        "type": [
+            "info",
+            "start"
+        ]
+    },
+    "input": {
+        "type": "cel"
+    },
+    "message": "A user logged in",
+    "organization": {
+        "id": "Y2lzY29zcGFyazovL3VzL09SR0FOSVpBVElPTi9leGFtcGxl",
+        "name": "Example Corp"
+    },
+    "related": {
+        "ip": [
+            "198.51.100.30"
+        ],
+        "user": [
+            "john@example.com",
+            "John Smith"
+        ]
+    },
+    "source": {
+        "as": {
+            "number": 64501,
+            "organization": {
+                "name": "Documentation ASN"
+            }
+        },
+        "geo": {
+            "city_name": "Amsterdam",
+            "continent_name": "Europe",
+            "country_iso_code": "NL",
+            "country_name": "Netherlands",
+            "location": {
+                "coordinates": [
+                    4.889689916744828,
+                    52.37403995823115
+                ],
+                "type": "Point"
+            },
+            "region_iso_code": "NL-NH",
+            "region_name": "North Holland"
+        },
+        "ip": "198.51.100.30"
+    },
+    "tags": [
+        "forwarded",
+        "webex-security_audit"
+    ],
+    "user": {
+        "email": "john@example.com",
+        "id": "Y2lzY29zcGFyazovL3VzL1BFT1BMRS9qc21pdGg",
+        "name": "John Smith"
+    },
+    "user_agent": {
+        "original": "Webex/44.12 (Windows)"
+    },
+    "webex": {
+        "security_audit": {
+            "actor_id": "Y2lzY29zcGFyazovL3VzL1BFT1BMRS9qc21pdGg",
+            "actor_org_id": "Y2lzY29zcGFyazovL3VzL09SR0FOSVpBVElPTi9leGFtcGxl",
+            "created": "2026-12-01T09:58:00.000Z",
+            "data": {
+                "actor_client_name": "Webex App",
+                "actor_email": "john@example.com",
+                "actor_ip": "198.51.100.30",
+                "actor_name": "John Smith",
+                "actor_org_name": "Example Corp",
+                "actor_user_agent": "Webex/44.12 (Windows)",
+                "event_category": "Logins",
+                "event_description": "A user logged in",
+                "tracking_id": "NATIVE_1a2b3c"
+            },
+            "id": "c2VjLTIwMjYtMTItMDEtMTA6MDA6MDA"
+        }
+    }
+}
