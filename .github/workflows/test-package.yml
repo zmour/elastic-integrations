@@ -29,7 +29,7 @@ jobs:
       - name: Install elastic-package and celfmt
         run: |
           go install github.com/elastic/elastic-package@latest
-          go install github.com/elastic/mito/cmd/celfmt@latest
+          go install github.com/elastic/celfmt/cmd/celfmt@latest
       - name: Format CEL programs
         run: |
           for f in $(find "packages/$PKG" -name 'cel.yml.hbs'); do celfmt -agent -i "$f" -o "$f"; done
