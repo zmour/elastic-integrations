@@ -35,7 +35,9 @@ jobs:
           for f in $(find "packages/$PKG" -name 'cel.yml.hbs'); do celfmt -agent -i "$f" -o "$f"; done
       - name: Check (lint + build)
         working-directory: packages/${{ inputs.package }}
-        run: elastic-package check -v
+        run: |
+          elastic-package build -v
+          elastic-package check -v
       - name: Start stack
         run: elastic-package stack up -d -v --version "${{ inputs.stack_version }}"
       - name: Pipeline tests (generate, then verify)
