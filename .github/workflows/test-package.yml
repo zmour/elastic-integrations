@@ -13,7 +13,7 @@ on:
         default: 9.4.0
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -47,18 +47,38 @@ jobs:
           elastic-package test pipeline -v
       - name: System tests (generate sample events)
         working-directory: packages/${{ inputs.package }}
-        run: elastic-package test system --generate -v
+        run: |
+          elastic-package test system --generate -v
+          # The stack returns geo points as GeoJSON; sample events document them as {lat, lon}.
+          python3 - <<'EOF'
+          import glob, json
+          def fix(v):
+              if isinstance(v, dict):
+                  if v.get("type") == "Point" and isinstance(v.get("coordinates"), list):
+                      return {"lat": v["coordinates"][1], "lon": v["coordinates"][0]}
+                  return {k: fix(x) for k, x in v.items()}
+              if isinstance(v, list):
+                  return [fix(x) for x in v]
+              return v
+          for f in glob.glob("data_stream/*/sample_event.json"):
+              d = fix(json.load(open(f)))
+              json.dump(d, open(f, "w"), indent=4)
+              open(f, "a").write("\n")
+          EOF
       - name: Static and asset tests
         working-directory: packages/${{ inputs.package }}
         run: |
           elastic-package build
           elastic-package test static -v
-      - name: Upload package
+      - name: Publish results to branch test-results/<package>
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.package }}
-          path: packages/${{ inputs.package }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "test-results/$PKG"
+          git add "packages/$PKG"
+          git commit -m "Test outputs for $PKG (run $GITHUB_RUN_ID)" || true
+          git push -f origin "test-results/$PKG"
       - name: Dump stack logs
         if: failure()
         run: elastic-package stack dump --output build/stack-dump || true
