@@ -69,6 +69,10 @@ Une fois installée, l'intégration apparaît dans *Integrations → Installed* 
 | `webex` | Cisco Webex Control Hub | Collect admin audit events and user sign-in/sign-out events from Cisco Webex Control Hub with Elastic Agent. | `^9.4.0` |
 | `zendesk` | Zendesk | Collect audit logs from Zendesk with Elastic Agent. | `^8.19.0 || ^9.1.0` |
 
+## Prochaines intégrations
+
+Le [lot 3 : décision Go / No-Go](docs/lot3-go-no-go.md) liste les intégrations retenues, en réserve ou écartées, avec les preuves de chaque décision.
+
 ## Licence
 
 Elastic License 2.0 (`source.license` de chaque manifest).
